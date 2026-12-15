@@ -1,0 +1,15 @@
+# 12 — Entrega, despliegue y soporte
+
+Entorno elegido después de revisar infraestructura: Laravel requiere servidor PHP/DB/HTTPS, no se presupone Vercel para el backend. Vercel de las demos no es producción. Preferir alojamiento bajo control acordado con Chiki, costos claros y entorno staging aislado. No publicar ni usar datos de menores antes de aprobación de privacidad. No integrar WordPress ni tocar su hosting de producción sin autorización adicional. Documentar requisitos de PHP/extensiones, Node para build, PostgreSQL (misma versión mayor que desarrollo o migración validada), almacenamiento privado, permisos, cron/queue si se usan, dominio/subdominio y TLS. No incluir passwords.
+
+## Checklist de entrega
+- [ ] `composer install`/`npm ci` reproducibles con locks en contenedores, build, tests, lint, typecheck, E2E; migraciones revisadas y backup antes de producción. Nunca `migrate:fresh` en datos reales. `APP_KEY` seguro estable y env por secret store, `APP_DEBUG=false`, HTTPS, acceso admin inicial por canal seguro.
+- [ ] Deploy staging con fixtures sintéticos, flujo real de cámara, admin y WhatsApp (no enviar mensaje real sin aprobación), importador y policies; prueba en dispositivos físicos. Revisar seguridad/retención y consentimiento antes de usar casos reales.
+- [ ] Cargar 10–15 referencias autorizadas y configurar sedes/destinos/perfiles reales bajo control del admin; eliminar seeds de test de producción. Registrar fuente de catálogo. Sin promesa de stock actual.
+- [ ] Probar backup y restauración de DB + storage privado en entorno separado; export CSV/JSON estructurado, acceso autorizado a fotos y borrado/devolución según política. Verificar rollback de versión y procedimiento de incidencias.
+- [ ] Guía breve: ingreso admin, crear usuario/sede/destino, abrir caso, revisar y corregir, exportar, repetir captura, límites de medición y atención humana. Entrega de acceso y repositorio/paquete según acuerdo; no dependencia de mantenimiento. Lista de versiones y licencias de terceros/activos; entrega de secretos fuera de Git.
+- [ ] Demo UAT con Chiki: recorrer requisitos F1-01..10, levantar observaciones reproducibles, corregir las de alcance y repetir. Acordar ventana de revisión (propuesta 5 días hábiles, no confirmada), responsables y aceptación escrita; saldo contra entrega/verificación conforme contrato. No condicionar a precisión óptica ni a volumen de casos. No declarar aceptación o pago sin confirmación.
+- [ ] Fecha real de entrega y comienzo de dos meses de soporte sin cargo (asistencia/correcciones del alcance). Infraestructura externa y nuevas funciones separadas; no prometer 10h o hosting en planes no acordados. Plan de piloto de medidas independientes y revisión de errores; mejoras Fase 2 opcionales y cotizadas aparte.
+
+## Acta de aceptación — plantilla (sin firmar, uso interno)
+Versión/commit: ___ | entorno: ___ | fecha: ___ | responsables: ___ | alcance F1: ___ | evidencias T01–T16: ___ | incidencias y retest: ___ | pendientes acordados: ___ | aceptación escrita de Chiki: ___ | inicio soporte: ___. Registrar confirmación comercial fuera del repo y solo el estado no sensible en PROGRESS.

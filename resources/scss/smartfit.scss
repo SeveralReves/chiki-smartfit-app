@@ -1,0 +1,11 @@
+.smartfit-bootstrap {
+    --chiki-brand-blue: #0055d1;
+    --chiki-brand-ink: #00264f;
+
+    color: var(--chiki-brand-ink);
+    font-family: system-ui, sans-serif;
+
+    &__title {
+        color: var(--chiki-brand-blue);
+    }
+}

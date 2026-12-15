@@ -1,0 +1,15 @@
+.git
+.env*
+!.env.example
+!.env.testing.example
+**/*.pem
+**/*.key
+**/*:Zone.Identifier
+demo
+docs
+node_modules
+vendor
+public/build
+public/hot
+storage
+database/*.sqlite*

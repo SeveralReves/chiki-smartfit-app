@@ -1,0 +1,112 @@
+# 13 — Desarrollo local con Docker Compose y PostgreSQL
+
+**Confirmado por Gabriel (13/12/2026):** desarrollo con Docker, sin PHP local, y PostgreSQL. El host WSL solo necesita Docker operativo, Git y Bash. Node y Composer también se ejecutan en contenedores para reproducibilidad. Esto no determina todavía el hosting de producción. El paso 00 debe crear y validar la configuración real, no asumir que ya existe.
+
+## Inventario y bootstrap (paso 00)
+
+```bash
+cd ~/Projects/chikilentes
+docker version
+docker compose version
+docker compose ls
+ls -la
+# Identificar raíces de las demos y de la app antes de escribir.
+```
+
+Si no hay Laravel, preparar un directorio nuevo `smartfit-app` (nombre sugerido) e inicializar desde una imagen PHP/Composer compatible, con extensiones y UID/GID del usuario. No ejecutar `composer create-project` en el host; si el directorio contiene el kit, generar Laravel en un temporal vacío y fusionar archivos sin sobrescribir. Si existe app o Compose, adaptarlos en lugar de regenerarlos. No tocar los dos repositorios originales. Consultar documentación de Laravel/Filament y manifests reales, fijar versiones soportadas de PHP, Composer, Node y PostgreSQL (tags versionados, lockfiles; no `latest`). Si el repo ya usa Sail, conservarlo y adaptar los nombres de servicios/comandos documentados aquí; no montar dos stacks.
+
+## Diseño Compose propuesto (validar y adaptar)
+
+| Servicio | Función |
+|---|---|
+| `app` | PHP, extensiones (incluidas `pdo_pgsql`, las requeridas por Laravel/Filament y Composer), Composer y servidor HTTP de desarrollo. UID/GID de WSL, bind mount del código. PHP-FPM+Nginx separado si se decide; no necesario para el primer gate. |
+| `node` | Node/npm, Vite, Vue, Sass, TypeScript y pruebas frontend. Servicio/comandos para build y hot reload; dependencias Linux aisladas del host. |
+| `db` | PostgreSQL de desarrollo, volumen persistente propio, `pg_isready`/healthcheck y acceso por DNS interno. |
+| `db-test` | PostgreSQL independiente, misma versión mayor que `db`, usuario/contraseña/base distintos, sin datos dev; arranque solo para tests si se usa profile. |
+| `browser` (según necesidad) | Playwright y navegadores compatibles con su versión de paquete, sin requerir instalación del navegador de test en host. |
+
+No añadir Redis, servicios de email, proxy o colas sin justificación. Proyecto Compose con nombre propio, puertos parametrizables; publicar HTTP/Vite a loopback por defecto (por ejemplo 8080 y 5173 si libres). DB sin puerto público; si se necesita DBeaver/pgAdmin local, mapear solo a `127.0.0.1` y puerto no ocupado. Configurar Vite/HMR y CORS con origen local real. No montar el socket Docker en los servicios. No compartir volumes con otros proyectos. `depends_on`/healthcheck o espera explícita antes de migrar. `vendor` y `node_modules` deben persistir entre ejecuciones sin conflictos de plataforma ni permisos. No usar `chmod 777` ni correr Composer/npm como root sobre un bind mount. No usar `.env` de demos. `.env` y `.env.testing` reales fuera de Git; ejemplos sin secretos, `.dockerignore` excluye secretos y datos.
+
+## PostgreSQL y configuración Laravel
+
+Ejemplo de variables locales (ajustar a Compose; no son secretos reales):
+
+```dotenv
+DB_CONNECTION=pgsql
+DB_HOST=db
+DB_PORT=5432
+DB_DATABASE=smartfit
+DB_USERNAME=smartfit
+DB_PASSWORD=<local-secret>
+```
+
+Dentro de Docker, `DB_HOST=db` no es `localhost`. Para tests, crear `.env.testing` local con `APP_ENV=testing`, `DB_CONNECTION=pgsql`, `DB_HOST=db-test`, `DB_DATABASE=smartfit_test`, credenciales separadas; ejemplos versionados sin secretos. Revisar `phpunit.xml`, `DB_URL`/`DATABASE_URL`, variables inyectadas por Compose y config cache para que no sobrescriban la conexión test. Añadir una guarda ejecutada antes de `RefreshDatabase`/migraciones destructivas: confirmar ambiente testing, driver pgsql, host/DB test esperados, sin URL heredada que redirija a dev; fallar cerrado si hay discrepancias. No ejecutar tests destructivos si esta guarda no funciona. Integración y CI con PostgreSQL, nunca SQLite. Probar FKs, unicidad, transacciones y migraciones; los unit tests puros no necesitan DB.
+
+## Comandos esperados después del paso 00
+
+`compose.yaml` usa el proyecto `chiki-smartfit`. `app` y `db` están en su red de desarrollo. El perfil `test` usa `app-test` y `db-test` en una red interna independiente. PostgreSQL carece de puertos publicados. HTTP expone `127.0.0.1:8000` por indicación de Gabriel. Vite usa `127.0.0.1:5173`. El código, `vendor` y `node_modules` quedan en el directorio de WSL con el UID/GID configurado.
+
+```bash
+# Solo en una copia nueva, antes de iniciar PostgreSQL. Conserva los .env existentes.
+umask 077
+cp -n .env.example .env
+cp -n .env.testing.example .env.testing
+```
+
+En `.env`, asigna a `DB_PASSWORD` y `DB_TEST_PASSWORD` dos valores aleatorios distintos antes de arrancar las bases. Actualiza `LOCAL_UID` y `LOCAL_GID` con `id -u` e `id -g` si difieren del ejemplo. Estas credenciales deben conservarse mientras se usen los volúmenes. Compose solo entrega `DB_TEST_PASSWORD` a los servicios del perfil `test`. La guarda usa la configuración de `.env.testing`; si se pierde ese archivo o se desvía una conexión, las pruebas se detienen antes de migrar.
+
+```bash
+docker compose config --quiet
+docker compose build app
+docker compose run --rm --no-deps app composer install
+docker compose run --rm --no-deps app php artisan key:generate
+docker compose run --rm --no-deps app php artisan key:generate --env=testing
+docker compose run --rm --no-deps app php artisan filament:assets
+docker compose run --rm --no-deps node npm ci
+docker compose run --rm --no-deps node npm run build
+docker compose up -d --wait app db
+docker compose exec -T db psql -U smartfit -d smartfit -c 'select current_database(), current_user;'
+docker compose exec app php artisan migrate:status
+docker compose exec app php artisan migrate
+docker compose exec app php artisan make:filament-user
+```
+
+Genera las claves de Laravel una sola vez. Antes de la primera migración, `migrate:status` puede indicar que la tabla de migraciones aún no existe. En el navegador de Windows abre `http://localhost:8000/` y `http://localhost:8000/admin`, e inicia sesión con el usuario de desarrollo que creaste. La raíz muestra una isla técnica de Vue para el bootstrap y el panel requiere autenticación de un usuario local. Los roles del piloto se implementan en el paso 01.
+
+```bash
+# Checks de integración PostgreSQL, Pint, frontend y build desde sus contenedores
+bash scripts/check-bootstrap.sh
+
+# Recarga de Vite opcional, después de instalar con npm ci
+docker compose up -d node
+
+# Estado, diagnóstico y parada local
+docker compose --profile test ps
+docker compose --profile test logs --tail=50 app node db db-test
+docker compose --profile test stop
+```
+
+Si 8000 está ocupado, cambia `APP_PORT` y `APP_URL` juntos. Para un conflicto de Vite, ajusta `VITE_PORT`. Abre la app con `localhost`, que coincide con el origen configurado en Vite. Si npm o Composer no pueden escribir, verifica el propietario de `node_modules`, `vendor` y `storage` y el UID/GID de `.env`.
+
+Los E2E en contenedor usarán el DNS interno de la app, fixtures sintéticos y un adaptador de cámara determinista. La cámara física se prueba en el navegador de Windows mediante localhost o desde móvil mediante HTTPS confiable en un entorno autorizado. Los puertos de Compose se publican en loopback. La verificación de cámara y adaptación visual corresponden a sus pasos respectivos.
+
+Para comprobar persistencia local, reinicia `db` con `docker compose restart db`, espera que vuelva a `healthy` y abre de nuevo el panel con el usuario creado. Para un ensayo de exportación con la base de pruebas sintética, usa una base nueva dentro de `db-test`. Si `createdb` indica que el nombre ya existe, el encadenamiento detiene la restauración.
+
+```bash
+backup_dir=$(mktemp -d)
+docker compose --profile test exec -T db-test pg_dump -U smartfit_test -Fc \
+  -d smartfit_test > "$backup_dir/smartfit-test.dump" &&
+docker compose --profile test exec -T db-test createdb -U smartfit_test smartfit_restore_check &&
+docker compose --profile test exec -T db-test pg_restore -U smartfit_test \
+  --exit-on-error -d smartfit_restore_check < "$backup_dir/smartfit-test.dump"
+```
+
+No ejecutar `docker compose down -v`, `docker system prune`, `migrate:fresh` ni restauraciones destructivas sobre el entorno dev sin autorización y respaldo. No cambiar configuración global de Docker ni detener contenedores ajenos.
+
+## Gate de aceptación 00
+
+- Compose válido y servicios healthy, versiones registradas y locks conservados, ninguna instalación PHP/Composer/Node/DB en host.
+- Laravel/Filament abren en navegador host, login local funciona, Vite/Vue/SCSS/BEM se compilan y no se instala Tailwind para front público.
+- PostgreSQL dev con migrations correctas; test independiente comprobado mediante consulta `current_database()` y guarda que impide apuntar al entorno dev; pruebas de conexión/integración y build verdes.
+- Demos importadas desde fuentes verificadas; inventarios visual y tecnológico, sin modificar originales. No iniciar funcionalidades antes de que Gabriel apruebe.
+- Reportar comandos exactos y resultados reales en `docs/PROGRESS.md`, versiones en DECISIONS, riesgos/pendientes y pasos reproducibles. No marcar DONE si Docker o pruebas no han corrido en su equipo.

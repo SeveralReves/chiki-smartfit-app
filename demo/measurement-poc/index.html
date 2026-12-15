@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f4f6fb">
+    <title>SmartFit POC</title>
+  </head>
+  <body>
+    <main>
+      <header class="page-header">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true"><span></span></div>
+          <div><h1>SmartFit <span>POC</span></h1><p>Medición facial con cámara</p></div>
+        </div>
+        <span class="privacy">Procesamiento local</span>
+      </header>
+
+      <div class="workspace">
+        <section class="panel capture-panel" aria-labelledby="capture-title">
+          <div class="panel-title">
+            <h2 id="capture-title">Captura</h2>
+            <span id="pose" class="status" role="status">Cámara apagada</span>
+          </div>
+          <div id="view" class="view">
+            <video id="video" playsinline muted hidden></video>
+            <canvas id="overlay" aria-label="Vista de cámara y puntos de medición" hidden></canvas>
+            <div id="placeholder" class="placeholder">
+              <div class="viewfinder" aria-hidden="true"><span></span></div>
+              <p>Activa la cámara para empezar</p>
+            </div>
+          </div>
+          <div class="legend">
+            <span><i class="iris"></i> Centros de iris</span>
+            <span><i class="face"></i> Laterales del rostro</span>
+            <span id="card-legend"><i class="card"></i> Referencia</span>
+          </div>
+          <p class="hint" id="camera-hint" role="status">Coloca la cámara a la altura de los ojos. Mira al lente con el rostro de frente.</p>
+          <div class="actions">
+            <button id="open-camera" class="primary" type="button">Abrir cámara</button>
+            <button id="take-photo" class="primary" type="button" hidden>Capturar foto</button>
+            <button id="close-camera" type="button" hidden>Cerrar cámara</button>
+            <button id="save-photo" class="primary" type="button" hidden>Guardar medición</button>
+            <button id="retake" type="button" hidden>Repetir foto</button>
+            <button id="clear-points" type="button" hidden>Borrar marcas</button>
+          </div>
+        </section>
+
+        <section class="panel settings" aria-labelledby="settings-title">
+          <h2 id="settings-title">Calibración</h2>
+          <label for="method">Método</label>
+          <select id="method">
+            <option value="card">Referencia física</option>
+            <option value="pupil">Distancia pupilar conocida</option>
+            <option value="pixels">Sin referencia · solo píxeles</option>
+          </select>
+          <div id="reference-field">
+            <label id="reference-label" for="reference">Ancho de la referencia (mm)</label>
+            <input id="reference" inputmode="decimal" value="85,60" autocomplete="off">
+          </div>
+          <p id="method-help" class="help">Coloca una tarjeta junto al rostro, a la misma distancia de la cámara y paralela a la imagen. En la foto, marca las dos esquinas de un mismo borde largo.</p>
+
+          <div class="validation">
+            <h2>Mediciones reales</h2>
+            <p class="help">Opcionales. Mide los mismos puntos para comparar.</p>
+            <label for="actual-face">Ancho facial (mm)</label>
+            <input id="actual-face" inputmode="decimal" placeholder="Ej. 140" autocomplete="off">
+            <label for="actual-pupil">Distancia pupilar (mm)</label>
+            <input id="actual-pupil" inputmode="decimal" placeholder="Ej. 62" autocomplete="off">
+          </div>
+        </section>
+      </div>
+
+      <section class="panel results" aria-labelledby="results-title">
+        <div class="panel-title results-title">
+          <div><h2 id="results-title">Resultados de la serie</h2><p id="count" class="help" role="status">0 de 5 capturas guardadas</p></div>
+          <button id="reset" type="button" disabled>Reiniciar serie</button>
+        </div>
+        <p id="draft" class="draft" role="status" hidden></p>
+        <div id="table-wrap" class="table-wrap" hidden>
+          <table>
+            <thead><tr><th scope="col">Captura</th><th scope="col">Ancho facial proyectado</th><th scope="col">Distancia entre iris</th><th scope="col">Δ ancho</th><th scope="col">Δ iris</th></tr></thead>
+            <tbody id="trials"></tbody>
+          </table>
+        </div>
+        <p id="empty" class="empty">Los resultados aparecerán al guardar la primera medición.</p>
+        <p id="comparison-help" class="help" hidden></p>
+      </section>
+
+      <details class="limitations">
+        <summary>Limitaciones de la medición</summary>
+        <p>La estimación es una proyección 2D. La perspectiva, el giro de la cabeza y la diferencia de profundidad entre el rostro y la referencia alteran la escala. La iluminación, el enfoque y la selección de puntos afectan la precisión. Mira al lente y repite la colocación de la referencia en cada captura.</p>
+      </details>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

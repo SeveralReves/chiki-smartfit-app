@@ -1,0 +1,44 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Tests\TestCase;
+
+class BootstrapTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_home_renders_the_blade_shell_and_vue_mount_point(): void
+    {
+        $this->withoutVite()
+            ->get('/')
+            ->assertOk()
+            ->assertSee('Chiki SmartFit')
+            ->assertSee('data-island="bootstrap-status"', false);
+    }
+
+    public function test_postgres_uses_the_isolated_database_and_persists_users(): void
+    {
+        $identity = DB::selectOne('select current_database() as db, current_user as username');
+
+        $this->assertSame('smartfit_test', $identity->db);
+        $this->assertSame('smartfit_test', $identity->username);
+
+        $user = User::factory()->create();
+
+        $this->assertDatabaseHas('users', ['id' => $user->id]);
+    }
+
+    public function test_filament_requires_authentication_and_accepts_local_users(): void
+    {
+        $this->get('/admin')->assertRedirect(route('filament.admin.auth.login'));
+        $this->get('/admin/login')->assertOk();
+
+        $this->actingAs(User::factory()->create())
+            ->get('/admin')
+            ->assertOk();
+    }
+}

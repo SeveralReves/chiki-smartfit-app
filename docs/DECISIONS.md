@@ -1,0 +1,22 @@
+# DECISIONS — registro de decisiones y cambios
+
+| ID | Fecha | Decisión | Estado | Motivo |
+|---|---|---|---|---|
+| ADR-001 | 12/12/2026 | Laravel + Filament; Blade + Vue islands | Confirmada Gabriel | Monolito y admin, front reactivo selectivo. |
+| ADR-002 | 12/12/2026 | SCSS/BEM propio, sin Tailwind en front ni utilidades custom; respetar internals Filament | Confirmada Gabriel (excepción técnica explícita para dependencias internas; cualquier tema Tailwind requiere aprobación) | Identidad y control del CSS. |
+| ADR-003 | 12/12/2026 | Presentación comercial como fuente visual; POC como referencia técnica | Confirmada Gabriel | Reutilización y fidelidad. |
+| ADR-004 | 02–12/12/2026 | Piloto orientativo con revisión humana; referencia física; sin garantía óptica | Alcance documentado | Prioridad de Chiki y contrato. |
+| ADR-005 | 12/12/2026 | PostgreSQL o MySQL, versiones framework y hosting | Reemplazada en selección de motor/entorno por ADR-009 | Versiones y hosting siguen pendientes. |
+| ADR-006 | 12/12/2026 | Roles admin/adviser y modelo propuesto | Propuesta | Confirmar mínimos y reglas. |
+| ADR-007 | 12/12/2026 | Estrategia de catálogo, criterios de talla, routing | Pendiente Chiki | No inventar reglas ni stock. |
+| ADR-008 | 12/12/2026 | Retención, consentimiento, entrega técnica y hosting | Pendiente Chiki/SVR | Independencia y seguridad. |
+| ADR-009 | 13/12/2026 | Docker Compose para desarrollo y PostgreSQL como único motor, también para integración/CI; sin PHP local | Confirmada Gabriel | Entorno reproducible; versiones a resolver en paso 00; hosting productivo no decidido. |
+| ADR-010 | 15/12/2026 | Importar como referencias las fuentes de `~/Projects/SVR/chikilentes/chiki-smartfit-demo` y `~/Projects/SVR/chikilentes/smartfit-poc` | Importación autorizada por Gabriel y verificada | La ubicación real difiere de `SMARTFIT-START.md`. Se comprobó identidad de los archivos y se preservaron los originales. [Inventario técnico](demo-inventory.md) y [visual](visual-inventory.md). |
+| ADR-011 | 15/12/2026 | Usar el código y los activos de la demo comercial inspeccionada para extraer la paleta | Evidencia registrada, conforme a ADR-003 | `PRODUCT.md` describe turquesa/violeta. `DESIGN.md`, `src/style.css` y el render de referencia muestran el hero azul `#0055d1` con acento amarillo `#f9bf2d` y contornos rosa `#f77faa`. `DESIGN.md` identifica los retratos como ficticios. La aprobación de activos para la app sigue pendiente. |
+| ADR-012 | 15/12/2026 | Ejecutar los builds de referencia en contenedores efímeros con montaje de solo lectura | Verificado para las referencias | Docker Engine 29.2.1, Compose v5.0.2, Node v22.23.5 y npm 10.9.9 observados. La comercial usa pnpm 10.33.1. Los manifiestos y locks de referencia se conservaron íntegros. |
+| ADR-013 | 15/12/2026 | PHP 8.4.28, Composer 2.10.3, Laravel 13.46.0, Filament 5.12.6 y Livewire 4.4.13 | Selección técnica del paso 00, pendiente del gate de Gabriel | PHP y Composer fijados por tag y digest. Versiones PHP resueltas en `composer.lock`. Filament usa sus activos compilados y sus APIs de marca. [Laravel](https://laravel.com/php/docs/releases), [Filament](https://filamentphp.com/docs/5.x/introduction/installation). |
+| ADR-014 | 15/12/2026 | Node 22.23.5, Vue 3.5.43, Vite 8.4.3, plugin Laravel 3.2.1, Sass 1.109.0, TypeScript 5.9.3, Vitest 4.1.12 y `vue-tsc` 3.4.1 | Selección técnica del paso 00, pendiente del gate de Gabriel | Node fijado por tag y digest. El lock de la app usa versiones corregidas tras `npm audit`. La isla de prueba se monta en Blade con un entrypoint SCSS/BEM propio. [Compatibilidad de Vite](https://vite.dev/blog/announcing-vite8). |
+| ADR-015 | 15/12/2026 | PostgreSQL 16.15 con servicios, usuarios, credenciales, redes y volúmenes separados. Aplicación local en `127.0.0.1:8000`. | Puerto indicado por Gabriel. Configuración del paso 00. | Las bases carecen de puertos publicados y el perfil `test` usa una red interna. La guarda comprueba configuración e identidad del servidor antes de preparar migraciones de prueba. |
+
+## Plantilla
+ID, fecha, estado (propuesta/aceptada/rechazada/reemplazada), contexto, opciones, decisión, responsable/aprobación, impacto (contrato/privacidad/plazo/costo/tests), archivos y evidencia. No secretos o PII. Si contradice una decisión previa, enlazarla y marcar reemplazada; no editar silenciosamente. Si agrega alcance futuro, propuesta separada y autorización escrita antes de implementar.
