@@ -3,18 +3,24 @@
 namespace Tests;
 
 use Illuminate\Foundation\Application;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use Illuminate\Support\Facades\Artisan;
 use RuntimeException;
 
 abstract class TestCase extends BaseTestCase
 {
+    use DatabaseTransactions;
+
+    private static bool $schemaPrepared = false;
+
     public function createApplication(): Application
     {
         $app = parent::createApplication();
         $config = $app['config'];
         $postgres = $config->get('database.connections.pgsql');
 
-        // Laravel calls this before setting up RefreshDatabase and other test traits.
+        // Laravel calls this before starting the transaction for each test.
         if (! $app->environment('testing')
             || $app->configurationIsCached()
             || $config->get('database.default') !== 'pgsql'
@@ -33,6 +39,14 @@ abstract class TestCase extends BaseTestCase
 
         if ($identity->db !== 'smartfit_test' || $identity->username !== 'smartfit_test') {
             throw new RuntimeException('La conexión de pruebas respondió con una base o un usuario inesperados.');
+        }
+
+        if (! self::$schemaPrepared) {
+            if (Artisan::call('migrate', ['--no-interaction' => true]) !== 0) {
+                throw new RuntimeException(Artisan::output());
+            }
+
+            self::$schemaPrepared = true;
         }
 
         return $app;

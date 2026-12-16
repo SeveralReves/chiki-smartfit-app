@@ -40,9 +40,9 @@ DB_USERNAME=smartfit
 DB_PASSWORD=<local-secret>
 ```
 
-Dentro de Docker, `DB_HOST=db` no es `localhost`. Para tests, crear `.env.testing` local con `APP_ENV=testing`, `DB_CONNECTION=pgsql`, `DB_HOST=db-test`, `DB_DATABASE=smartfit_test`, credenciales separadas; ejemplos versionados sin secretos. Revisar `phpunit.xml`, `DB_URL`/`DATABASE_URL`, variables inyectadas por Compose y config cache para que no sobrescriban la conexión test. Añadir una guarda ejecutada antes de `RefreshDatabase`/migraciones destructivas: confirmar ambiente testing, driver pgsql, host/DB test esperados, sin URL heredada que redirija a dev; fallar cerrado si hay discrepancias. No ejecutar tests destructivos si esta guarda no funciona. Integración y CI con PostgreSQL, nunca SQLite. Probar FKs, unicidad, transacciones y migraciones; los unit tests puros no necesitan DB.
+Dentro de Docker, `DB_HOST=db` resuelve el servicio de desarrollo. Para tests, crea `.env.testing` con `APP_ENV=testing`, `DB_CONNECTION=pgsql`, `DB_HOST=db-test`, `DB_DATABASE=smartfit_test` y credenciales separadas. La guarda de Laravel comprueba entorno, driver, host, base, usuario y ausencia de URLs heredadas o configuración en caché. Después verifica la identidad devuelta por PostgreSQL y aplica las migraciones pendientes en la base de pruebas. Cada prueba revierte sus escrituras mediante una transacción. Conserva `db-test/smartfit_test` para la suite y usa la instancia efímera para sembrar datos de revisión manual. [Instancia de revisión del paso 01](05-data-and-permissions.md#revisión-manual-con-datos-sintéticos).
 
-## Comandos esperados después del paso 00
+## Comandos de desarrollo
 
 `compose.yaml` usa el proyecto `chiki-smartfit`. `app` y `db` están en su red de desarrollo. El perfil `test` usa `app-test` y `db-test` en una red interna independiente. PostgreSQL carece de puertos publicados. HTTP expone `127.0.0.1:8000` por indicación de Gabriel. Vite usa `127.0.0.1:5173`. El código, `vendor` y `node_modules` quedan en el directorio de WSL con el UID/GID configurado.
 
@@ -71,7 +71,14 @@ docker compose exec app php artisan migrate
 docker compose exec app php artisan make:filament-user
 ```
 
-Genera las claves de Laravel una sola vez. Antes de la primera migración, `migrate:status` puede indicar que la tabla de migraciones aún no existe. En el navegador de Windows abre `http://localhost:8000/` y `http://localhost:8000/admin`, e inicia sesión con el usuario de desarrollo que creaste. La raíz muestra una isla técnica de Vue para el bootstrap y el panel requiere autenticación de un usuario local. Los roles del piloto se implementan en el paso 01.
+Genera las claves de Laravel una sola vez. Antes de la primera migración, `migrate:status` puede indicar que la tabla de migraciones aún no existe. Las cuentas creadas mediante `make:filament-user` requieren habilitación explícita. Para habilitar la cuenta administradora que acabas de crear en desarrollo local, abre `docker compose exec app php artisan tinker` y ejecuta lo siguiente con el correo elegido:
+
+```php
+App\Models\User::query()->where('email', '<correo-local-creado>')->firstOrFail()
+    ->forceFill(['role' => App\Enums\UserRole::Admin, 'active' => true])->save();
+```
+
+Desde Windows abre `http://localhost:8000/` para la página técnica y `http://localhost:8000/admin` para iniciar sesión.
 
 ```bash
 # Checks de integración PostgreSQL, Pint, frontend y build desde sus contenedores

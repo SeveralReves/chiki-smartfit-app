@@ -1,6 +1,6 @@
 # PROGRESS — estado vivo
 
-Última actualización: 15/12/2026. Actualizar **después de cada paso**, no borrar historial.
+Última actualización: 16/12/2026. Actualizar **después de cada paso**, no borrar historial.
 
 ## Estado confirmado
 - Cliente Chiki Lentes: anticipo recibido el 11/12 según Gabriel; ahora cliente en inicio de Fase 1, saldo pendiente. No incluir monto neto ni datos bancarios sin evidencia. Firma definitiva, requisitos completos y fecha de arranque contractual pendientes de confirmar aquí.
@@ -11,9 +11,9 @@
 ## Tablero de gates
 | Paso | Estado | Evidencia/commit | Próxima acción |
 |---|---|---|---|
-| 00 Bootstrap | READY_FOR_REVIEW | Compose en 8000, checks locales verdes, login en Chromium y ambas demos inventariadas. | Gabriel verifica desde Windows y aprueba arquitectura e inventario visual. |
-| 01 Modelo/RBAC | TODO | — | Tras 00 |
-| 02 Visual/flows | TODO | — | Tras 00–01 |
+| 00 Bootstrap | DONE | Commit `fe67135`, evidencia automática del 15/12 y aprobación de Gabriel el 16/12. | Gate aceptado. |
+| 01 Modelo/RBAC | DONE | PostgreSQL aislado, T09, 14 pruebas con 209 aserciones, Pint y Chromium verdes. Gabriel aprobó el 16/12. Cambios locales. | Gate aceptado. |
+| 02 Visual/flows | TODO | — | Gates 00 y 01 aceptados. Pendiente de inicio. |
 | 03 Cámara | TODO | — | Tras 02 |
 | 04 Casos | TODO | — | Tras 03 |
 | 05 Catálogo/routing | TODO | — | Datos y reglas Chiki |
@@ -25,8 +25,8 @@ Estados: TODO / IN_PROGRESS / BLOCKED / READY_FOR_REVIEW / DONE. Solo DONE con e
 
 ## Bloqueos y decisiones actuales
 - Fuentes ubicadas en `~/Projects/SVR/chikilentes`, junto a `smartfit-app`. `~/Projects/chikilentes` no existe en el entorno inspeccionado.
-- Gabriel incorporó `docs/prompts/` durante la sesión. Se leyó el contenido y se ejecuta exclusivamente `docs/prompts/00-bootstrap.md`.
-- Pendiente la prueba manual de Gabriel en Windows y su aprobación de inventario y arquitectura.
+- Gabriel aprobó el gate 00 el 16/12. El paso activo se limitó a `docs/prompts/01-domain-rbac.md`.
+- Gabriel aprobó el gate 01 el 16/12 tras la prueba con cuentas sintéticas. El [procedimiento de revisión](05-data-and-permissions.md#revisión-manual-con-datos-sintéticos) queda disponible para repetirla.
 - Reglas de medición/ajuste con especialistas, ficha de catálogo, sedes/destinos, privacidad y hosting pendientes.
 
 ## Registro de ejecución
@@ -50,6 +50,18 @@ Estados: TODO / IN_PROGRESS / BLOCKED / READY_FOR_REVIEW / DONE. Solo DONE con e
 - PASS: `curl` desde WSL devolvió HTTP 200 para `/` y `/admin/login` en el puerto 8000. Tras `docker compose restart db` y `docker compose up -d --wait db`, Chromium en el contenedor Playwright 1.58.2 verificó Blade, montaje Vue y el CSS compilado, redirección desde `/admin` para el visitante y login y recarga con un usuario sintético creado antes del reinicio. Se retiró esa cuenta efímera después de la ejecución.
 - PASS: `docker compose up -d node`, consulta de `@vite/client` con `Origin: http://localhost:8000` y `docker compose stop node`. El primer arranque a través de `npm run dev` dejó `public/hot` al parar. Compose pasó a ejecutar Vite directamente. La repetición confirmó el origen permitido, la eliminación del marcador y el retorno a los assets compilados al detener `node`.
 - Gate de Gabriel: pendiente. Desde Windows, verificar las dos rutas, entrar al panel con un usuario local y reconocer marca e interacción en las demos aisladas y las capturas. El paso 01 espera esta aprobación.
+- Cierre del 16/12/2026. Gabriel respondió «Sí, apruebo el paso 00» al confirmar el gate de Windows, inicio de sesión, demos, inventario y arquitectura. No se adjuntó captura nueva.
+
+### 16/12/2026 — Paso 01, modelo y autorización
+
+- Objetivo. Modelo mínimo y autorización para F1-05, base de F1-04, F1-06, F1-07 y F1-08. Repositorio limpio al inicio en `develop` y base del bootstrap en `fe67135`. Las dos referencias se verificaron en `demo/`.
+- Archivos. Migraciones nuevas en `database/migrations/`, modelos y scopes en `app/Models/`, enums en `app/Enums/`, DTOs en `app/Data/SmartFit/`, acciones en `app/Actions/SmartFit/` y policies en `app/Policies/`. Recurso mínimo en `app/Filament/Resources/FitCases/` y disco en `config/filesystems.php`. Factories sintéticas en `database/factories/`, seeder dedicado en `database/seeders/SmartFitReviewSeeder.php` y pruebas en `tests/Feature/SmartFit/` con ajustes en `tests/TestCase.php` y `tests/Feature/BootstrapTest.php`. Documentación en `docs/05-data-and-permissions.md`, `docs/13-local-docker.md`, `docs/DECISIONS.md` y esta bitácora.
+- PASS. `bash scripts/check-bootstrap.sh` validó Compose, PostgreSQL aislado y `docker compose --profile test run --rm -T app-test php artisan test --env=testing` con 14 pruebas y 208 aserciones. `vendor/bin/pint --test` pasó en 71 archivos. `npm ci`, `npm run typecheck`, `npm run test` (una prueba) y `npm run build` pasaron en `node`.
+- La primera suite detectó un 500 con un código alfanumérico como ID. El detalle valida el entero antes de consultar PostgreSQL y devuelve 404 para un código o un entero fuera de rango. También se ajustaron dos expectativas de prueba y Pint. T09 cubre el 404 de una acción Livewire abierta justo antes de que el caso cambie de sede y el rechazo de la misma transición desde el servicio.
+- PASS. Chromium en `mcr.microsoft.com/playwright:v1.58.2-noble` verificó logins de administración y asesores A/B, redirección de visitante, listados por sede, 404 por URL directa y cambio visible a «En revisión» solo en el caso autorizado. La primera comprobación de la transición guardó el cambio en PostgreSQL pero dejó el estado anterior en el detalle. Se corrigió el refresco del registro y se repitió el recorrido en otra base efímera PostgreSQL 16.15 preparada con `php artisan migrate` y `db:seed --class=SmartFitReviewSeeder`. Se inspeccionó el esquema de revisión con `psql -c '\d fit_cases'`.
+- PASS después del ajuste de Filament. `docker compose --profile test run --rm -T app-test php artisan test --env=testing` pasó 14 pruebas con 209 aserciones y `docker compose run --rm --no-deps -T app vendor/bin/pint --test` pasó los 71 archivos. `git diff --check` pasó.
+- Decisiones y pendientes. Ver ADR-016–019. Las cuentas del bootstrap requieren rol y activación explícita. Los permisos operativos de revisión, los destinos y la privacidad se validan con Gabriel y Chiki antes de usar datos reales. Las migraciones se aplicaron únicamente en servicios PostgreSQL de prueba mediante `migrate`.
+- Gate aceptado por Gabriel el 16/12/2026 mediante «si perfecto, aprobado» después de la revisión con las cuentas sintéticas. La aprobación corresponde al modelo mínimo y al acceso. El siguiente prompt es `docs/prompts/02-visual-flows.md`.
 
 ## Registro por paso (copiar al finalizar)
 ### YYYY-MM-DD — Paso NN

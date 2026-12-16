@@ -3,14 +3,11 @@
 namespace Tests\Feature;
 
 use App\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class BootstrapTest extends TestCase
 {
-    use RefreshDatabase;
-
     public function test_home_renders_the_blade_shell_and_vue_mount_point(): void
     {
         $this->withoutVite()
@@ -32,12 +29,16 @@ class BootstrapTest extends TestCase
         $this->assertDatabaseHas('users', ['id' => $user->id]);
     }
 
-    public function test_filament_requires_authentication_and_accepts_local_users(): void
+    public function test_filament_requires_authentication_and_accepts_active_staff(): void
     {
         $this->get('/admin')->assertRedirect(route('filament.admin.auth.login'));
         $this->get('/admin/login')->assertOk();
 
         $this->actingAs(User::factory()->create())
+            ->get('/admin')
+            ->assertForbidden();
+
+        $this->actingAs(User::factory()->admin()->create())
             ->get('/admin')
             ->assertOk();
     }

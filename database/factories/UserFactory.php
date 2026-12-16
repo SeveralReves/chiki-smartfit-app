@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -25,12 +26,27 @@ class UserFactory extends Factory
     public function definition(): array
     {
         return [
-            'name' => fake()->name(),
-            'email' => fake()->unique()->safeEmail(),
+            'name' => 'TEST usuario',
+            'email' => Str::ulid().'@smartfit.test',
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
         ];
+    }
+
+    public function admin(): static
+    {
+        return $this->state(['role' => UserRole::Admin, 'active' => true]);
+    }
+
+    public function adviser(): static
+    {
+        return $this->state(['role' => UserRole::Adviser, 'active' => true]);
+    }
+
+    public function reviewer(): static
+    {
+        return $this->state(['can_review_cases' => true]);
     }
 
     /**
