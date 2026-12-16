@@ -13,7 +13,7 @@
 |---|---|---|---|
 | 00 Bootstrap | DONE | Commit `fe67135`, evidencia automática del 15/12 y aprobación de Gabriel el 16/12. | Gate aceptado. |
 | 01 Modelo/RBAC | DONE | PostgreSQL aislado, T09, 14 pruebas con 209 aserciones, Pint y Chromium verdes. Gabriel aprobó el 16/12. Cambios locales. | Gate aceptado. |
-| 02 Visual/flows | TODO | — | Gates 00 y 01 aceptados. Pendiente de inicio. |
+| 02 Visual/flows | READY_FOR_REVIEW | T01, T02 y T15 en Chromium, 16 pruebas Laravel, 6 Vitest y comparativa original. | Gabriel compara el port en escritorio y móvil y valida ambos recorridos. |
 | 03 Cámara | TODO | — | Tras 02 |
 | 04 Casos | TODO | — | Tras 03 |
 | 05 Catálogo/routing | TODO | — | Datos y reglas Chiki |
@@ -25,8 +25,9 @@ Estados: TODO / IN_PROGRESS / BLOCKED / READY_FOR_REVIEW / DONE. Solo DONE con e
 
 ## Bloqueos y decisiones actuales
 - Fuentes ubicadas en `~/Projects/SVR/chikilentes`, junto a `smartfit-app`. `~/Projects/chikilentes` no existe en el entorno inspeccionado.
-- Gabriel aprobó el gate 00 el 16/12. El paso activo se limitó a `docs/prompts/01-domain-rbac.md`.
+- Gabriel aprobó el gate 00 el 16/12.
 - Gabriel aprobó el gate 01 el 16/12 tras la prueba con cuentas sintéticas. El [procedimiento de revisión](05-data-and-permissions.md#revisión-manual-con-datos-sintéticos) queda disponible para repetirla.
+- Gabriel autorizó el logo, patrón y retratos ficticios originales para desarrollo y revisión visual del paso 02. La [comparativa](qa/visual-flows/README.md) queda pendiente de su gate manual.
 - Reglas de medición/ajuste con especialistas, ficha de catálogo, sedes/destinos, privacidad y hosting pendientes.
 
 ## Registro de ejecución
@@ -62,6 +63,19 @@ Estados: TODO / IN_PROGRESS / BLOCKED / READY_FOR_REVIEW / DONE. Solo DONE con e
 - PASS después del ajuste de Filament. `docker compose --profile test run --rm -T app-test php artisan test --env=testing` pasó 14 pruebas con 209 aserciones y `docker compose run --rm --no-deps -T app vendor/bin/pint --test` pasó los 71 archivos. `git diff --check` pasó.
 - Decisiones y pendientes. Ver ADR-016–019. Las cuentas del bootstrap requieren rol y activación explícita. Los permisos operativos de revisión, los destinos y la privacidad se validan con Gabriel y Chiki antes de usar datos reales. Las migraciones se aplicaron únicamente en servicios PostgreSQL de prueba mediante `migrate`.
 - Gate aceptado por Gabriel el 16/12/2026 mediante «si perfecto, aprobado» después de la revisión con las cuentas sintéticas. La aprobación corresponde al modelo mínimo y al acceso. El siguiente prompt es `docs/prompts/02-visual-flows.md`.
+
+### 16/12/2026 — Paso 02, port visual y recorridos
+
+- Objetivo. F1-01 y preparación de F1-02, F1-03 y F1-08. Se conservaron la composición del inicio y las rutas de la demo comercial. El inicio se renderiza en Blade y la única isla pública activa es el asistente. El port usó Sass, tipografía y activos locales con licencias de las fuentes y de los iconos.
+- Archivos. `routes/web.php`, `app/Http/Controllers/SmartFit/WizardController.php`, vistas Blade en `resources/views/`, estilos en `resources/scss/`, isla y validaciones en `resources/js/smartfit/`, activos en `public/smartfit/` y `resources/scss/smartfit/`. Pruebas en `tests/Feature/`, `tests/Browser/visual-flows.cjs` y los dos archivos de Vitest. Evidencia y diferencias en [docs/qa/visual-flows](qa/visual-flows/README.md), inventario actualizado y ADR-020–021. `docs/13-local-docker.md` ya tenía un cambio al iniciar este paso y se conservó.
+- PASS. `bash scripts/check-bootstrap.sh` ejecutó `docker compose --profile test run --rm -T app-test php artisan test --env=testing` con 16 pruebas y 230 aserciones y `docker compose run --rm --no-deps -T app vendor/bin/pint --test` con 73 archivos. En el servicio `node` pasaron `npm ci`, `npm run typecheck`, `npm run test` con 5 pruebas y `npm run build`. `git diff --check` pasó.
+- PASS. Demo comercial preparada con `npx --yes pnpm@10.33.1 install --frozen-lockfile` y `npx --yes pnpm@10.33.1 build` en Node 22.23.5 con el original montado en solo lectura. `cmp` confirmó identidad de los cinco activos de imagen reutilizados y del patrón; `git diff` confirmó integridad del directorio `demo/` y los locks.
+- PASS. `node /checks/visual-flows.cjs` en `mcr.microsoft.com/playwright:v1.58.2-noble` verificó T01, T02 y T15 a 1440×900, 390×844 y 320×844 con PostgreSQL 16.15 efímero. Se comprobó foco de teclado, errores asociados, selector con nombre largo, retroceso, retiro del consentimiento, movimiento reducido, ausencia de overflow, de llamadas a la cámara y de peticiones de escritura. `file` confirmó las dimensiones de los 13 PNG.
+- PASS final. `docker compose run --rm --no-deps -T node sh -c 'npm run typecheck && npm run test'` pasó con 6 pruebas tras añadir navegación del componente en Vitest. Chromium se repitió con el script final y `curl` devolvió HTTP 200 para los recorridos en los dos puertos de revisión, 8012 y 8013.
+- Ajuste tras la revisión de Gabriel. Se restauraron los efectos hover del botón y las tarjetas y el paralaje del retrato con ratón. En el asistente se distinguió la carga del módulo del mensaje disponible en `noscript` y se consolidó la carga de Vite. Pasaron `npm run typecheck`, `npm run test` (6), `npm run build`, la suite Laravel (16 pruebas y 230 aserciones) y Pint. Chromium comparó hover y paralaje, comprobó el mensaje al bloquear el módulo y abrió ambos asistentes en `localhost:8000` con Vite y en la instancia compilada de revisión.
+- Ajuste de foco. Los campos de texto y el selector de ciudad muestran un contorno interior de 2 px. Se recompiló el build de revisión y se comprobó en Chromium al pasar con Tab por edad y ciudad.
+- Decisiones y pendientes. El asistente usa ciudades activas y permanece en Datos si la configuración está vacía. Alias, edad opcional y marcas se mantienen en memoria. La captura tiene un estado explícito pendiente. Los textos de consentimiento, la configuración real de ciudades y el permiso de activos para el piloto se mantienen pendientes de confirmación.
+- Gate de Gabriel pendiente. Comparar la demo y la app lado a lado, probar teclado, pantallas estrechas, textos largos, retroceso y consentimiento en ambos recorridos. El paso 03 espera la aprobación.
 
 ## Registro por paso (copiar al finalizar)
 ### YYYY-MM-DD — Paso NN

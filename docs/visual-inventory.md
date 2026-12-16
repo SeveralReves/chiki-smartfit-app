@@ -16,7 +16,7 @@ El header blanco une el logo multicolor y el texto SmartFit. El hero conserva «
 ### Activos y procedencia
 
 - `public/media/chiki-lentes-logo.png` (400×227), `chiki-lentes-pattern.png` (170×150) y `public/favicon.png` corresponden a la marca y a derivados de su motivo de lentes.
-- `public/media/chiki-hero.webp` (960×1200), `renovacion.webp` y `captura.webp` (780×780) son retratos ficticios según `DESIGN.md`. `recorrido-primeros-lentes.webp` y `recorrido-renovacion.webp` son miniaturas ficticias de 192×192. Se conservaron para referencia. El uso en la aplicación queda sujeto a la confirmación de activos de Chiki.
+- `public/media/chiki-hero.webp` (960×1200), `renovacion.webp` y `captura.webp` (780×780) son retratos ficticios según `DESIGN.md`. `recorrido-primeros-lentes.webp` y `recorrido-renovacion.webp` son miniaturas ficticias de 192×192. Gabriel autorizó los activos originales para desarrollo y revisión visual el 16/12. La autorización para el piloto real sigue pendiente. [ADR-020](DECISIONS.md).
 - Las cuatro imágenes `public/media/montura-*.webp` son ilustrativas, de 420×420. Las fichas reales del piloto usarán imágenes y dimensiones acordadas.
 - Los cinco archivos WOFF2 latinos están en `public/fonts/`. Las licencias de Inter y Barlow Condensed están en `licenses/` junto con la de Lucide. `src/components/Icon.vue` usa los datos de `lucide.json`. GSAP se identifica en el manifiesto y su licencia de uso sigue pendiente de revisión antes de portarlo.
 
@@ -42,3 +42,5 @@ Chromium en Playwright 1.58.2 capturó la copia local de la demo comercial con m
 | Panel | [Escritorio](qa/bootstrap-commercial/admin-1440x900.png) | [Móvil](qa/bootstrap-commercial/admin-390x844.png) |
 
 El [índice original](../demo/commercial/docs/revision-visual.md) conserva las capturas históricas de guía, captura, resultado y detalle, además de otras dimensiones de portada y panel.
+
+La [comparativa del paso 02](qa/visual-flows/README.md) reúne las capturas de la demo original y el port en 390×844 y 1440×900, las diferencias y la guía para revisar teclado, selección, retroceso y consentimiento.

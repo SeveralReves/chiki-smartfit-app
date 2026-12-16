@@ -71,7 +71,13 @@ docker compose exec app php artisan migrate
 docker compose exec app php artisan make:filament-user
 ```
 
-Genera las claves de Laravel una sola vez. Antes de la primera migración, `migrate:status` puede indicar que la tabla de migraciones aún no existe. Las cuentas creadas mediante `make:filament-user` requieren habilitación explícita. Para habilitar la cuenta administradora que acabas de crear en desarrollo local, abre `docker compose exec app php artisan tinker` y ejecuta lo siguiente con el correo elegido:
+Genera las claves de Laravel una sola vez. Antes de la primera migración, `migrate:status` puede indicar que la tabla de migraciones aún no existe. Las cuentas creadas mediante `make:filament-user` requieren habilitación explícita. Para habilitar la cuenta administradora que acabas de crear en desarrollo local, abre Tinker con un directorio de configuración escribible:
+
+```bash
+docker compose exec -e XDG_CONFIG_HOME=/tmp/smartfit-psysh app php artisan tinker
+```
+
+Dentro de Tinker, ejecuta lo siguiente con el correo elegido.
 
 ```php
 App\Models\User::query()->where('email', '<correo-local-creado>')->firstOrFail()

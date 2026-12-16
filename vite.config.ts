@@ -5,7 +5,11 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
     plugins: [
         laravel({
-            input: ['resources/js/smartfit/main.ts', 'resources/scss/smartfit.scss'],
+            input: [
+                'resources/js/smartfit/main.ts',
+                'resources/js/smartfit/hero-motion.ts',
+                'resources/scss/smartfit.scss',
+            ],
             refresh: true,
         }),
         vue(),

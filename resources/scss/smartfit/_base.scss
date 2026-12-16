@@ -1,0 +1,170 @@
+@each $weight in 400, 700, 800 {
+    @font-face {
+        font-family: 'SmartFit Inter';
+        src: url('./fonts/inter-latin-#{$weight}-normal.woff2') format('woff2');
+        font-weight: $weight;
+        font-display: swap;
+    }
+}
+
+@each $weight in 700, 800 {
+    @font-face {
+        font-family: 'SmartFit Barlow Condensed';
+        src: url('./fonts/barlow-condensed-latin-#{$weight}-normal.woff2') format('woff2');
+        font-weight: $weight;
+        font-display: swap;
+    }
+}
+
+.smartfit {
+    --chiki-brand-blue: #0055d1;
+    --chiki-blue-dark: #003f9e;
+    --chiki-blue-soft: #e7f2ff;
+    --chiki-brand-ink: #00264f;
+    --chiki-brand-yellow: #f9bf2d;
+    --chiki-brand-pink: #f77faa;
+    --chiki-pink-soft: #fdecf3;
+    --chiki-pink-dark: #91244d;
+    --chiki-muted: #496074;
+    --chiki-line: #dbe6f2;
+    --chiki-surface: #f6faff;
+    --chiki-white: #fff;
+    --chiki-font-heading: 'SmartFit Barlow Condensed', 'Arial Narrow', sans-serif;
+    --chiki-font-body: 'SmartFit Inter', system-ui, sans-serif;
+
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+    margin: 0;
+    color: var(--chiki-brand-ink);
+    background: var(--chiki-surface);
+    font: 400 15px/1.55 var(--chiki-font-body);
+
+    *, *::before, *::after { box-sizing: border-box; }
+    h1, h2, p, figure { margin: 0; }
+    a { color: inherit; text-decoration: none; }
+    svg { flex: none; vertical-align: middle; }
+    :focus-visible { outline: 3px solid var(--chiki-pink-dark); outline-offset: 4px; }
+
+    &__main { flex: 1; }
+    &__width { width: min(1200px, calc(100% - 32px)); margin-inline: auto; }
+
+    &__skip {
+        position: fixed;
+        z-index: 5;
+        top: 12px;
+        left: 12px;
+        transform: translateY(-200%);
+        padding: 10px 16px;
+        border-radius: 8px;
+        background: var(--chiki-white);
+
+        &:focus { transform: none; }
+    }
+
+    &__header {
+        background: var(--chiki-white);
+        border-bottom: 1px solid var(--chiki-line);
+    }
+
+    &__header-content {
+        display: flex;
+        align-items: center;
+        min-height: 62px;
+    }
+
+    &__footer {
+        border-top: 1px solid var(--chiki-line);
+        color: var(--chiki-muted);
+        font-size: 11px;
+    }
+
+    &__footer-content { padding-block: 14px; }
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    gap: 11px;
+    line-height: 1;
+
+    &__logo { display: block; width: 74px; height: auto; }
+    &__name {
+        padding: 5px 0 5px 11px;
+        border-left: 1px solid var(--chiki-line);
+        font-size: 17px;
+        font-weight: 800;
+        letter-spacing: -0.045em;
+    }
+}
+
+.smartfit-eyebrow {
+    color: var(--chiki-brand-blue);
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1.4;
+    letter-spacing: 0.115em;
+    text-transform: uppercase;
+}
+
+.smartfit .smartfit-button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    min-height: 47px;
+    padding: 10px 18px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: var(--chiki-brand-blue);
+    color: var(--chiki-white);
+    font: 700 15px/1.45 var(--chiki-font-body);
+    text-align: center;
+    cursor: pointer;
+    transition: background-color 0.2s;
+
+    &:hover { background: var(--chiki-blue-dark); }
+
+    &--secondary {
+        color: var(--chiki-brand-blue);
+        background: var(--chiki-white);
+        border-color: var(--chiki-line);
+
+        &:hover { background: var(--chiki-blue-soft); }
+    }
+
+    &--yellow {
+        color: var(--chiki-brand-ink);
+        background: var(--chiki-brand-yellow);
+
+        &:hover { background: #ffda76; }
+    }
+}
+
+@media (min-width: 501px) {
+    .smartfit__width { width: min(1200px, calc(100% - 40px)); }
+}
+
+@media (min-width: 761px) {
+    .smartfit {
+        &__width { width: min(1200px, calc(100% - 68px)); }
+        &__header-content { min-height: 76px; }
+        &__footer { font-size: 12px; }
+        &__footer-content { padding-block: 20px; }
+    }
+
+    .brand {
+        &__logo { width: 100px; }
+        &__name { font-size: 21px; }
+    }
+}
+
+@media (min-width: 1060px) {
+    .smartfit__width { width: min(1200px, calc(100% - 104px)); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html:has(.smartfit) { scroll-behavior: smooth; }
+}

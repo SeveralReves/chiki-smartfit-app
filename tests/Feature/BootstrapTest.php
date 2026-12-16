@@ -8,13 +8,17 @@ use Tests\TestCase;
 
 class BootstrapTest extends TestCase
 {
-    public function test_home_renders_the_blade_shell_and_vue_mount_point(): void
+    public function test_home_renders_both_journeys_from_blade(): void
     {
         $this->withoutVite()
             ->get('/')
             ->assertOk()
             ->assertSee('Chiki SmartFit')
-            ->assertSee('data-island="bootstrap-status"', false);
+            ->assertSee('Pequeños lentes.')
+            ->assertSee(route('smartfit.wizard', ['journey' => 'primeros-lentes']), false)
+            ->assertSee(route('smartfit.wizard', ['journey' => 'renovacion']), false)
+            ->assertDontSee('data-island=', false)
+            ->assertDontSee('Modo presentación');
     }
 
     public function test_postgres_uses_the_isolated_database_and_persists_users(): void
