@@ -13,8 +13,8 @@
 |---|---|---|---|
 | 00 Bootstrap | DONE | Commit `fe67135`, evidencia automática del 15/12 y aprobación de Gabriel el 16/12. | Gate aceptado. |
 | 01 Modelo/RBAC | DONE | PostgreSQL aislado, T09, 14 pruebas con 209 aserciones, Pint y Chromium verdes. Gabriel aprobó el 16/12. Cambios locales. | Gate aceptado. |
-| 02 Visual/flows | READY_FOR_REVIEW | T01, T02 y T15 en Chromium, 16 pruebas Laravel, 6 Vitest y comparativa original. | Gabriel compara el port en escritorio y móvil y valida ambos recorridos. |
-| 03 Cámara | TODO | — | Tras 02 |
+| 02 Visual/flows | DONE | T01, T02 y T15 en Chromium, 16 pruebas Laravel, 6 Vitest y comparativa original. Gabriel aprobó el 16/12. | Gate aceptado. |
+| 03 Cámara | TODO | — | Paso 02 aprobado. Pendiente de inicio. |
 | 04 Casos | TODO | — | Tras 03 |
 | 05 Catálogo/routing | TODO | — | Datos y reglas Chiki |
 | 06 Admin | TODO | — | Tras 05 |
@@ -27,7 +27,7 @@ Estados: TODO / IN_PROGRESS / BLOCKED / READY_FOR_REVIEW / DONE. Solo DONE con e
 - Fuentes ubicadas en `~/Projects/SVR/chikilentes`, junto a `smartfit-app`. `~/Projects/chikilentes` no existe en el entorno inspeccionado.
 - Gabriel aprobó el gate 00 el 16/12.
 - Gabriel aprobó el gate 01 el 16/12 tras la prueba con cuentas sintéticas. El [procedimiento de revisión](05-data-and-permissions.md#revisión-manual-con-datos-sintéticos) queda disponible para repetirla.
-- Gabriel autorizó el logo, patrón y retratos ficticios originales para desarrollo y revisión visual del paso 02. La [comparativa](qa/visual-flows/README.md) queda pendiente de su gate manual.
+- Gabriel autorizó el logo, patrón y retratos ficticios originales para desarrollo y revisión visual del paso 02 y aprobó el gate visual el 16/12. La [comparativa](qa/visual-flows/README.md) conserva la evidencia.
 - Reglas de medición/ajuste con especialistas, ficha de catálogo, sedes/destinos, privacidad y hosting pendientes.
 
 ## Registro de ejecución
@@ -75,7 +75,7 @@ Estados: TODO / IN_PROGRESS / BLOCKED / READY_FOR_REVIEW / DONE. Solo DONE con e
 - Ajuste tras la revisión de Gabriel. Se restauraron los efectos hover del botón y las tarjetas y el paralaje del retrato con ratón. En el asistente se distinguió la carga del módulo del mensaje disponible en `noscript` y se consolidó la carga de Vite. Pasaron `npm run typecheck`, `npm run test` (6), `npm run build`, la suite Laravel (16 pruebas y 230 aserciones) y Pint. Chromium comparó hover y paralaje, comprobó el mensaje al bloquear el módulo y abrió ambos asistentes en `localhost:8000` con Vite y en la instancia compilada de revisión.
 - Ajuste de foco. Los campos de texto y el selector de ciudad muestran un contorno interior de 2 px. Se recompiló el build de revisión y se comprobó en Chromium al pasar con Tab por edad y ciudad.
 - Decisiones y pendientes. El asistente usa ciudades activas y permanece en Datos si la configuración está vacía. Alias, edad opcional y marcas se mantienen en memoria. La captura tiene un estado explícito pendiente. Los textos de consentimiento, la configuración real de ciudades y el permiso de activos para el piloto se mantienen pendientes de confirmación.
-- Gate de Gabriel pendiente. Comparar la demo y la app lado a lado, probar teclado, pantallas estrechas, textos largos, retroceso y consentimiento en ambos recorridos. El paso 03 espera la aprobación.
+- Gate visual aceptado por Gabriel el 16/12/2026. Confirmó «si se ven todo bien» al revisar los dos recorridos. El siguiente prompt es `docs/prompts/03-measurement.md`.
 
 ## Registro por paso (copiar al finalizar)
 ### YYYY-MM-DD — Paso NN
