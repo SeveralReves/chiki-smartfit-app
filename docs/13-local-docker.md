@@ -101,6 +101,8 @@ docker compose --profile test stop
 
 Si 8000 está ocupado, cambia `APP_PORT` y `APP_URL` juntos. Para un conflicto de Vite, ajusta `VITE_PORT`. Abre la app con `localhost`, que coincide con el origen configurado en Vite. Si npm o Composer no pueden escribir, verifica el propietario de `node_modules`, `vendor` y `storage` y el UID/GID de `.env`.
 
+Si desarrollas con Vite y todavía no compilaste después de instalar dependencias, prepara los archivos locales de cámara una vez con `docker compose run --rm --no-deps node npm run prepare:measurement`. El comando descarga el modelo oficial versionado, verifica su SHA-256 y copia el WASM desde el paquete fijado. `npm run build` ya ejecuta esa preparación. Sirve el directorio `public/smartfit/measurement/` junto al build.
+
 Los E2E en contenedor usarán el DNS interno de la app, fixtures sintéticos y un adaptador de cámara determinista. La cámara física se prueba en el navegador de Windows mediante localhost o desde móvil mediante HTTPS confiable en un entorno autorizado. Los puertos de Compose se publican en loopback. La verificación de cámara y adaptación visual corresponden a sus pasos respectivos.
 
 Para comprobar persistencia local, reinicia `db` con `docker compose restart db`, espera que vuelva a `healthy` y abre de nuevo el panel con el usuario creado. Para un ensayo de exportación con la base de pruebas sintética, usa una base nueva dentro de `db-test`. Si `createdb` indica que el nombre ya existe, el encadenamiento detiene la restauración.

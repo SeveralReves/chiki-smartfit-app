@@ -1,0 +1,75 @@
+.camera-capture {
+    margin-top: 16px;
+
+    &__stage {
+        position: relative;
+        display: grid;
+        place-items: center;
+        aspect-ratio: 4 / 3;
+        max-height: 430px;
+        overflow: hidden;
+        border-radius: 13px;
+        background: var(--chiki-brand-ink);
+        outline-offset: 3px;
+
+        &--marking { cursor: crosshair; }
+    }
+
+    &__image,
+    &__overlay,
+    &__guide {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        object-position: center;
+    }
+
+    &__overlay {
+        pointer-events: none;
+
+        line, circle { stroke: var(--chiki-brand-ink); stroke-width: 3px; }
+        line { stroke: var(--chiki-brand-yellow); stroke-width: 2px; }
+        circle { fill: var(--chiki-brand-yellow); }
+        .camera-capture__cursor { fill: none; stroke: var(--chiki-white); }
+    }
+
+    &__stage--mirror &__image,
+    &__stage--mirror &__overlay { transform: scaleX(-1); }
+
+    &__placeholder { color: var(--chiki-brand-yellow); }
+
+    &__guide {
+        pointer-events: none;
+
+        ellipse {
+            fill: none;
+            stroke: var(--chiki-brand-yellow);
+            stroke-width: 2px;
+            stroke-dasharray: 7 6;
+        }
+    }
+
+    .smartfit &__status { margin-top: 9px; color: var(--chiki-muted); }
+    .smartfit &__instructions { margin-top: 16px; }
+    .smartfit &__marks { color: var(--chiki-muted); margin-block: 4px 8px; }
+    &__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+    &__actions .fit-check { margin-top: 0; }
+
+    &__results {
+        margin-top: 13px;
+        padding: 12px;
+        border-radius: 10px;
+        background: var(--chiki-blue-soft);
+
+        dl {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 4px 10px;
+            margin-block: 6px;
+        }
+
+        dd { margin: 0; font-weight: 700; }
+    }
+}

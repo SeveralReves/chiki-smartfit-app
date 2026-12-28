@@ -15,6 +15,7 @@
             data-home-url="{{ route('home') }}"
             data-icon-url="{{ asset('smartfit/icons.svg') }}"
             data-preparation-photo="{{ asset('smartfit/media/captura.webp') }}"
+            data-calibration-enabled="{{ config('smartfit.measurement_calibration_enabled') ? 'true' : 'false' }}"
         >
             <section class="fit-wizard__card">
                 <h1>{{ $flow->getLabel() }}</h1>

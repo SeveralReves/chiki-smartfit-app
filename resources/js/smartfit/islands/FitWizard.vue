@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, reactive, ref } from 'vue';
 import FitIcon from '../components/FitIcon.vue';
+import CameraCapture from '../components/CameraCapture.vue';
 import {
     validatePreparation,
     validateProfile,
@@ -18,6 +19,7 @@ const props = defineProps<{
     homeUrl: string;
     iconUrl: string;
     preparationPhoto: string;
+    calibrationEnabled?: boolean;
 }>();
 
 const renewal = props.flow === 'renewal';
@@ -190,15 +192,16 @@ function goBack() {
                 </template>
 
                 <template v-else>
-                    <p class="fit-wizard__intro">Ten a mano una tarjeta patrón lisa, sin datos personales, y busca un lugar con buena luz.</p>
-                    <div class="fit-preparation">
-                        <figure>
+                    <p v-if="calibrationEnabled" class="fit-wizard__intro">Ten a mano una tarjeta lisa de tamaño bancario, sin datos personales a la vista, y busca un lugar con buena luz.</p>
+                    <p v-else class="fit-wizard__intro">Busca un lugar con buena luz para probar la captura y revisar las distancias en la imagen.</p>
+                    <div class="fit-preparation" :class="{ 'fit-preparation--text': !calibrationEnabled }">
+                        <figure v-if="calibrationEnabled">
                             <img :src="preparationPhoto" alt="Ilustración de una captura frontal con una tarjeta patrón lisa"
                                 width="780" height="780">
                             <figcaption>Guía visual de la referencia.</figcaption>
                         </figure>
                         <ul class="fit-preparation__list">
-                            <li><FitIcon name="credit-card" :sprite="iconUrl" :size="20" /><span><strong>Usa una tarjeta patrón</strong><small>Colócala aproximadamente al mismo nivel del rostro, sin cubrir los ojos.</small></span></li>
+                            <li v-if="calibrationEnabled"><FitIcon name="credit-card" :sprite="iconUrl" :size="20" /><span><strong>Usa una tarjeta patrón</strong><small>Colócala aproximadamente al mismo nivel del rostro, sin cubrir los ojos.</small></span></li>
                             <li><FitIcon name="sparkles" :sprite="iconUrl" :size="20" /><span><strong>Busca una luz pareja</strong><small>Evita las sombras fuertes o la luz directa detrás de tu chiki.</small></span></li>
                             <li><FitIcon name="scan-face" :sprite="iconUrl" :size="20" /><span><strong>Mira de frente</strong><small>Mantén la cabeza recta y el rostro visible.</small></span></li>
                         </ul>
@@ -236,15 +239,11 @@ function goBack() {
 
         <template v-else-if="consent">
             <p class="fit-wizard__intro">
-                {{ renewal ? 'La foto con la montura puesta ayudará a la especialista a revisar el ajuste.' : 'La referencia física ayudará a orientar el ancho de la montura.' }}
+                <template v-if="renewal">La foto con la montura puesta ayudará a la especialista a revisar el ajuste.</template>
+                <template v-else-if="calibrationEnabled">La referencia física ayudará a orientar el ancho de la montura.</template>
+                <template v-else>Revisa el ancho facial y la distancia entre iris en la imagen capturada.</template>
             </p>
-            <div class="fit-capture">
-                <FitIcon name="camera" :sprite="iconUrl" :size="42" />
-                <strong>Cámara pendiente de habilitar</strong>
-            </div>
-            <p class="fit-capture__notice" role="status">
-                La captura, el resultado y el envío de solicitudes todavía no están disponibles.
-            </p>
+            <CameraCapture :renewal="renewal" :icon-url="iconUrl" :calibration-enabled="calibrationEnabled" />
             <div class="fit-wizard__actions">
                 <button class="smartfit-button smartfit-button--secondary" type="button" @click="goBack">
                     <FitIcon name="arrow-left" :sprite="iconUrl" :size="18" /> Atrás

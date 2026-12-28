@@ -152,8 +152,8 @@ async function checkJourney(page, journey, width) {
     await consent.check();
     await page.getByRole('button', { name: 'Continuar' }).click();
     await page.getByRole('heading', { name: 'Captura guiada' }).waitFor();
-    assert.match(await page.getByRole('status').innerText(), /todavía no están disponibles/);
-    assert.equal(await page.locator('input[type="file"], video, canvas').count(), 0);
+    assert.match(await page.getByRole('status').innerText(), /Activar cámara/);
+    assert.equal(await page.locator('input[type="file"], video:visible, canvas:visible').count(), 0);
     await checkLayout(page);
 
     if (width === 390 && journey.slug === 'primeros-lentes') {

@@ -31,4 +31,14 @@ class VisualFlowsTest extends TestCase
         $this->post('/smartfit/cases')->assertNotFound();
         $this->get('/confirmacion/TEST')->assertNotFound();
     }
+
+    public function test_calibration_controls_can_be_enabled_for_a_review_environment(): void
+    {
+        $this->withoutVite();
+        config(['smartfit.measurement_calibration_enabled' => false]);
+        $this->get('/evaluacion/primeros-lentes')->assertSee('data-calibration-enabled="false"', false);
+
+        config(['smartfit.measurement_calibration_enabled' => true]);
+        $this->get('/evaluacion/primeros-lentes')->assertSee('data-calibration-enabled="true"', false);
+    }
 }

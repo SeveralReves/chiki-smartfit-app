@@ -210,6 +210,8 @@
     align-items: center;
     margin-block: 18px;
 
+    &--text { grid-template-columns: minmax(0, 1fr); }
+
     figure { max-width: 230px; }
     img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 11px; }
     figcaption { margin-top: 5px; color: var(--chiki-muted); font-size: 11px; }
@@ -254,23 +256,6 @@
     }
 
     [aria-invalid='true'] { outline: 2px solid var(--chiki-pink-dark); outline-offset: 2px; }
-}
-
-.fit-capture {
-    display: grid;
-    align-content: center;
-    justify-items: center;
-    gap: 10px;
-    min-height: clamp(170px, 34vw, 300px);
-    margin-block: 18px 10px;
-    padding: 15px;
-    border: 2px dashed #8196ac;
-    border-radius: 15px;
-    background: var(--chiki-surface);
-    color: var(--chiki-brand-blue);
-    text-align: center;
-
-    &__notice { color: var(--chiki-muted); font-size: 13px; }
 }
 
 @media (min-width: 501px) {

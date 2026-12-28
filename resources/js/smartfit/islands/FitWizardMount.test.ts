@@ -51,11 +51,11 @@ test('avanza con datos válidos, bloquea captura sin consentimiento y conserva e
     wizard.querySelector<HTMLInputElement>('#fit-consent')!.click();
     await submit();
     expect(wizard.querySelector('h1')?.textContent).toBe('Captura guiada');
-    expect(wizard.querySelector('[role="status"]')?.textContent).toContain('todavía no están disponibles');
+    expect(wizard.querySelector('[role="status"]')?.textContent).toContain('Activar cámara');
 
-    wizard.querySelector<HTMLButtonElement>('button')!.click();
+    wizard.querySelector<HTMLButtonElement>('.fit-wizard__actions button')!.click();
     await nextTick();
-    wizard.querySelector<HTMLButtonElement>('button')!.click();
+    wizard.querySelector<HTMLButtonElement>('.fit-wizard__actions button')!.click();
     await nextTick();
     expect(wizard.querySelector<HTMLInputElement>('#fit-alias')?.value).toBe('TEST');
     expect(wizard.querySelector<HTMLSelectElement>('#fit-city')?.value).toBe('12');

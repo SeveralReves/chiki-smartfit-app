@@ -7,11 +7,14 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "npm run prepare:measurement && vite build",
     "test": "vitest run",
-    "typecheck": "vue-tsc --noEmit"
+    "typecheck": "vue-tsc --noEmit",
+    "prepare:measurement": "node scripts/prepare-measurement.mjs"
   },
   "dependencies": {
+    "@mediapipe/tasks-vision": "0.10.21",
+    "@techstark/opencv-js": "4.10.0-release.1",
     "vue": "3.5.43"
   },
   "devDependencies": {
