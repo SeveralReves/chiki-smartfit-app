@@ -98,6 +98,7 @@ Estados: TODO / IN_PROGRESS / BLOCKED / READY_FOR_REVIEW / DONE. Solo DONE con e
 - Diseño: PHP-FPM y Nginx en imágenes propias; assets y runtime de medición compilados en build; Nginx solo en loopback `127.0.0.1:8086`; PostgreSQL sin puerto público; volúmenes y red internos dedicados.
 - Validación: `docker compose --env-file /tmp/chiki-staging-check.env -f compose.staging.yaml config --quiet` y `git diff --check` pasaron. Docker daemon no está accesible en este entorno; no se verificaron build de imágenes, arranque, migraciones ni HTTPS en el VPS.
 - Incidencia del primer build reportada por Gabriel: `composer install` lanzó `package:discover` sin `storage/framework/views` y falló por ruta de caché inválida. `Dockerfile.staging` ahora crea `storage/framework/*` y `bootstrap/cache` antes de Composer. El rebuild en VPS queda pendiente.
+- Incidencia del primer arranque reportada por Gabriel: la regla regex de Nginx para bloquear archivos ocultos no escapaba el punto y rechazaba también `/up`; los logs mostraron 403 al reescribir a `index.php`. Se corrigió la expresión para limitarla a segmentos que comienzan con punto. Rebuild/recreación de `web` y publicación de puerto aún pendientes de comprobar.
 - Estado: preparado para revisión; no desplegado. Requiere que el commit previo de `develop` y este cambio estén en GitHub, DNS hacia el VPS, `.env` privado con `APP_KEY` persistente y revisión de Caddy. El gate 03 permanece `READY_FOR_REVIEW`.
 
 ### YYYY-MM-DD — Paso NN
