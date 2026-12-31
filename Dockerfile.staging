@@ -29,8 +29,8 @@ COPY public ./public
 COPY resources ./resources
 COPY routes ./routes
 COPY artisan .
-RUN composer install --no-dev --no-interaction --no-progress --optimize-autoloader \
-    && mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
+RUN mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
+    && composer install --no-dev --no-interaction --no-progress --optimize-autoloader \
     && chown -R www-data:www-data storage bootstrap/cache
 COPY --from=frontend /workspace/public/build ./public/build
 COPY --from=frontend /workspace/public/smartfit/measurement ./public/smartfit/measurement
