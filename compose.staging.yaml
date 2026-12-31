@@ -44,7 +44,8 @@ services:
     ports:
       - "127.0.0.1:8086:80"
     networks:
-      - backend
+      backend:
+      edge:
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/up || exit 1"]
       interval: 15s
@@ -72,6 +73,7 @@ services:
 networks:
   backend:
     internal: true
+  edge:
 
 volumes:
   smartfit-postgres:
