@@ -29,5 +29,7 @@
 
 | ADR-023 | 16/12/2026 | Proponer automáticamente el borde largo de la tarjeta con OpenCV.js 4.10.0, servido localmente. | Autorizado por Gabriel, pendiente de gate técnico del paso 03. | La persona confirma el borde propuesto. Ante varios candidatos, fallo de carga o forma inadecuada se permite marcar manualmente. La detección geométrica requiere comprobación visual. |
 
+| ADR-024 | 31/12/2026 | Staging aislado con Compose, PHP-FPM, Nginx y PostgreSQL detrás del Caddy existente. | Implementación técnica solicitada por Gabriel para revisión en dispositivos. | `compose.staging.yaml` usa volúmenes propios, PostgreSQL sin puertos públicos y Nginx en `127.0.0.1:8086`. No cambia Compose local ni implica aprobación de gates o hosting productivo. Backups, correo, colas y retención operativa siguen pendientes. |
+
 ## Plantilla
 ID, fecha, estado (propuesta/aceptada/rechazada/reemplazada), contexto, opciones, decisión, responsable/aprobación, impacto (contrato/privacidad/plazo/costo/tests), archivos y evidencia. No secretos o PII. Si contradice una decisión previa, enlazarla y marcar reemplazada; no editar silenciosamente. Si agrega alcance futuro, propuesta separada y autorización escrita antes de implementar.

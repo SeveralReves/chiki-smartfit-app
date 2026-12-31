@@ -118,6 +118,27 @@ docker compose --profile test exec -T db-test pg_restore -U smartfit_test \
 
 No ejecutar `docker compose down -v`, `docker system prune`, `migrate:fresh` ni restauraciones destructivas sobre el entorno dev sin autorización y respaldo. No cambiar configuración global de Docker ni detener contenedores ajenos.
 
+## Staging en VPS detrás de Caddy
+
+El staging usa `compose.staging.yaml` y `Dockerfile.staging`; no cambia el Compose local. La imagen compila Vue/SCSS y prepara los binarios versionados de MediaPipe durante el build. PHP-FPM y Nginx comparten el código de la imagen, Nginx publica solo `127.0.0.1:8086`, y PostgreSQL no publica puertos. La red de aplicación es interna. Los volúmenes de staging tienen nombres propios y no se comparten con desarrollo ni con otros proyectos.
+
+En el VPS, clona `develop` en `/srv/chiki-smartfit`, crea `/srv/chiki-smartfit/.env` con modo `0600` y configura `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://chikismartfit.svrdatatech.lat`, una `APP_KEY` persistente, `DB_CONNECTION=pgsql`, `DB_HOST=db`, `DB_PORT=5432`, `DB_DATABASE=smartfit_staging`, `DB_USERNAME=smartfit_staging`, una contraseña aleatoria para `DB_PASSWORD`, `SESSION_DRIVER=database`, `SESSION_SECURE_COOKIE=true` y `SMARTFIT_MEASUREMENT_CALIBRATION_ENABLED=true`. No usar datos reales en este staging. Para la primera generación de clave, deja `APP_KEY=` vacío y ejecuta `docker compose -f compose.staging.yaml run --rm app php artisan key:generate --show`; copia el resultado al archivo.
+
+```bash
+cd /srv/chiki-smartfit
+docker compose -f compose.staging.yaml config --quiet
+docker compose -f compose.staging.yaml build
+docker compose -f compose.staging.yaml up -d db
+docker compose -f compose.staging.yaml run --rm app php artisan migrate --force
+docker compose -f compose.staging.yaml up -d
+docker compose -f compose.staging.yaml ps
+curl --fail http://127.0.0.1:8086/up
+```
+
+El primer `migrate --force` solo aplica migraciones pendientes en la base nueva de staging; nunca usar `migrate:fresh`. Añade a `/etc/caddy/Caddyfile` `chikismartfit.svrdatatech.lat { reverse_proxy 127.0.0.1:8086 }`, valida con `sudo caddy validate --config /etc/caddy/Caddyfile` y recarga con `sudo systemctl reload caddy`. Comprueba HTTPS, `/up`, página principal y `/admin/login`. Si una actualización de imagen requiere nuevas migraciones, revisa primero el diff y haz backup antes de migrar. No ejecutar `down -v` ni borrar volúmenes para actualizar.
+
+El Compose no configura backups, correo, colas, rotación de logs ni política de retención. El staging sirve para revisión técnica con datos sintéticos y no constituye entrega ni aceptación contractual. El acceso de administración y la revisión de cámara en dispositivos siguen siendo gates manuales.
+
 ## Gate de aceptación 00
 
 - Compose válido y servicios healthy, versiones registradas y locks conservados, ninguna instalación PHP/Composer/Node/DB en host.

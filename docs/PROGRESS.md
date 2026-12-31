@@ -92,6 +92,13 @@ Estados: TODO / IN_PROGRESS / BLOCKED / READY_FOR_REVIEW / DONE. Solo DONE con e
 - T06 manual pendiente. El entorno del agente carece de cámara física disponible. Gabriel puede usar la [instancia sintética](http://localhost:8012/evaluacion/primeros-lentes) y el [protocolo técnico](06-measurement.md#revisión-técnica-manual-de-gabriel). Quedan por validar el patrón de piloto y los puntos físicos comparables con la especialista. La revisión del paso es técnica. El paso 04 espera aprobación.
 
 ## Registro por paso (copiar al finalizar)
+### 31/12/2026 — Preparación de staging VPS (fuera de los gates contractuales)
+- Objetivo: habilitar una instancia sintética para la revisión de cámara del paso 03 sin declarar ese gate cerrado.
+- Archivos: `Dockerfile.staging`, `compose.staging.yaml`, `docker/staging/nginx.conf`, guía de `docs/13-local-docker.md` y ADR-024.
+- Diseño: PHP-FPM y Nginx en imágenes propias; assets y runtime de medición compilados en build; Nginx solo en loopback `127.0.0.1:8086`; PostgreSQL sin puerto público; volúmenes y red internos dedicados.
+- Validación: `docker compose --env-file /tmp/chiki-staging-check.env -f compose.staging.yaml config --quiet` y `git diff --check` pasaron. Docker daemon no está accesible en este entorno; no se verificaron build de imágenes, arranque, migraciones ni HTTPS en el VPS.
+- Estado: preparado para revisión; no desplegado. Requiere que el commit previo de `develop` y este cambio estén en GitHub, DNS hacia el VPS, `.env` privado con `APP_KEY` persistente y revisión de Caddy. El gate 03 permanece `READY_FOR_REVIEW`.
+
 ### YYYY-MM-DD — Paso NN
 - Agente/responsable:
 - Objetivo e IDs de alcance:
